@@ -79,7 +79,7 @@ pre{background:var(--zemin);padding:12px;border-radius:7px;overflow-x:auto}
 
 <script>
 /* Apps Script'te dağıtım yaptıktan sonra verilen, /exec ile biten adres: */
-const API_ADRESI = 'https://script.google.com/macros/s/AKfycbxxjdRlDTEpMcDeldEO-51gF6QoX-sIUNUX_OPUcApYnJyb9wEA3tTwHsjEk304Q0Su-A/exec';
+const API_ADRESI = 'https://script.google.com/macros/s/AKfycbx9eOcT-BXcRMU-W4Pd9mFj0SNhZBIE1MD9HetcAAwyoByBHipEJZDyOc2mEvK4zXfRww/exec';
 
 const kok = document.getElementById('kok');
 const $ = (s, k = document) => k.querySelector(s);
@@ -135,11 +135,35 @@ function girisEkrani() {
     <label>Kullanıcı adı<input name="kullaniciAdi" autocomplete="username" autocapitalize="none" required></label>
     <label>Şifre<input name="sifre" type="password" autocomplete="current-password" required></label>
     <button type="submit">Giriş yap</button>
+    <p>Hesabın yok mu? <button type="button" class="ik" id="kaydol">Hesap oluştur</button></p>
     <p class="soluk">Şifrenizi unuttuysanız yöneticinizden sıfırlamasını isteyin.</p></form></main>`;
+  $('#kaydol').onclick = e => yap(e.target, async () => kayitEkrani(await api('kayitBilgisi')));
   form($('form'), async g => {
     const s = await api('giris', g);
     jetonYaz(s.jeton);
     s.sifreDegismeli ? sifreEkrani(s.aydinlatmaMetni, true) : await basla();
+  });
+}
+
+function kayitEkrani(b) {
+  if (!b.acik) throw new Error('Yeni kayıt şu an kapalı. Yöneticinize başvurun.');
+  kok.innerHTML = `<main class="ic"><form class="kart dar"><h1>Hesap oluştur</h1>
+    ${b.kodGerekli ? '<label>Kayıt kodu <small>(yöneticinin verdiği)</small><input name="kod" autocomplete="off" required></label>' : ''}
+    <label>Ad soyad<input name="adSoyad" minlength="5" maxlength="100" autocomplete="name" required></label>
+    <label>Kullanıcı adı <small>(öğrenci numaran olabilir; T.C. kimlik no yazma)</small><input name="kullaniciAdi" minlength="3" maxlength="60" autocomplete="username" autocapitalize="none" required></label>
+    <label>Çalıştığın birim<input name="birim" maxlength="100" required></label>
+    <label>Şifre <small>(en az 8 karakter)</small><input name="sifre" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Şifre, tekrar<input name="tekrar" type="password" autocomplete="new-password" required></label>
+    ${b.aydinlatmaMetni ? `<details><summary>Kişisel verilere ilişkin aydınlatma metni</summary><p class="soluk" style="white-space:pre-line">${esc(b.aydinlatmaMetni)}</p></details>
+    <label><input type="checkbox" required>Aydınlatma metnini okudum.</label>` : ''}
+    <div class="sira"><button type="submit">Başvur</button><button type="button" class="ik" id="don">Girişe dön</button></div></form></main>`;
+  $('#don').onclick = girisEkrani;
+  form($('form'), async g => {
+    if (g.sifre !== g.tekrar) throw new Error('Şifreler aynı değil.');
+    const {tekrar, ...veri} = g;
+    await api('kayitOl', veri);
+    kok.innerHTML = '<main class="ic"><section class="kart dar"><h1>Başvurun alındı</h1><p>Yönetici onayladığında kendi belirlediğin şifreyle giriş yapabilirsin.</p><button>Girişe dön</button></section></main>';
+    $('main button').onclick = girisEkrani;
   });
 }
 
@@ -426,11 +450,13 @@ const EKRAN = {
       <div><div class="soluk">Planlılardan imzalayan</div><div class="sayi">${planli.filter(k => imzali.includes(k)).length} / ${planli.length}</div></div>
       <div><div class="soluk">Toplam süre</div><div class="sayi">${saatYaz(topla(veri.bugunku))} saat</div></div>
       <div><div class="soluk">Destek isteği</div><div class="sayi">${destek}</div></div></div>
+      ${veri.basvurular.length ? `<p><button id="basvuruya">${veri.basvurular.length} yeni hesap onay bekliyor</button></p>` : ''}
       ${veri.bekleyenTalep ? `<p><button id="talebe">${veri.bekleyenTalep} gün seçimi onay bekliyor</button></p>` : ''}
       <section class="kart"><h2>Kim ne yapıyor?</h2>${sirala(veri.bugunku).map(r => kayitHtml(r, adi(r.kullaniciAdi))).join('') || '<p>Bugün henüz kayıt girilmedi.</p>'}</section>
       <section class="kart"><h2>Planlı, henüz imza atmadı</h2><p>${adlar(planli.filter(k => !imzali.includes(k)))}</p>
       <h2>Plan dışı imza attı</h2><p>${adlar(imzali.filter(k => !planli.includes(k)))}</p>
       <h2>İmza attı, iş kaydı girmedi</h2><p>${adlar(imzali.filter(k => !giren.has(k.kullaniciAdi)))}</p></section>`;
+    if ($('#basvuruya')) $('#basvuruya').onclick = () => ac('kisiler');
     if ($('#talebe')) $('#talebe').onclick = () => ac('plan');
   },
   kayitlar(m) {
@@ -532,6 +558,10 @@ const EKRAN = {
   kisiler(m) {
     const rol = {ogrenci: 'Öğrenci', sorumlu: 'Birim sorumlusu', yonetici: 'Yönetici'};
     m.innerHTML = `<h1>Kullanıcılar</h1><div id="sifreler"></div>
+      ${veri.basvurular.length ? `<section class="kart"><h2>Onay bekleyen hesaplar</h2>${veri.basvurular.map(k => `<form class="kayit" data-b="${esc(k.kullaniciAdi)}"><b>${esc(k.kullaniciAdi)}</b>
+        <div class="izgara"><label>Ad soyad<input name="adSoyad" value="${esc(k.adSoyad)}" maxlength="100" required></label><label>Birim<input name="birim" value="${esc(k.birim)}" maxlength="100"></label></div>
+        <div class="sira"><button type="submit">Onayla</button><button type="button" class="sil" data-red>Reddet</button></div></form>`).join('')}
+        <p class="soluk">Tanımadığın kişiyi onaylama. Birim adını onaylamadan önce düzeltebilirsin.</p></section>` : ''}
       <form class="kart"><h2>Kullanıcı ekle</h2>
       <label>Rol<select name="rol"><option value="ogrenci">Öğrenci</option><option value="sorumlu">Birim sorumlusu (yalnızca kendi birimini görür)</option><option value="yonetici">Yönetici</option></select></label>
       <label>Liste <small>(her satıra bir kişi: kullanıcı adı; ad soyad; birim)</small>
@@ -542,13 +572,18 @@ const EKRAN = {
         <div class="izgara"><label>Ad soyad<input name="adSoyad" value="${esc(k.adSoyad)}" maxlength="100" required></label><label>Birim<input name="birim" value="${esc(k.birim)}" maxlength="100"></label></div>
         <label><input type="checkbox" name="aktif"${k.aktif ? ' checked' : ''}>Hesap açık</label>
         <div class="sira"><button type="submit" class="ik">Kaydet</button><button type="button" class="ik" data-r>Şifre sıfırla</button></div></form>`).join('')}</section>`;
-    form($('main > form'), async g => {
+    form($('main > form:not([data-b])'), async g => {
       const kisiler = g.liste.split('\n').filter(s => s.trim()).map(s => {
         const [kullaniciAdi, adSoyad, birim] = s.split(/[;\t]/).map(x => x.trim());
         return {kullaniciAdi, adSoyad, birim, rol: g.rol};
       });
       const s = await api('kullaniciEkle', {kisiler});
       await ac('kisiler'); sifreGoster(s);
+    });
+    $$('[data-b]', m).forEach(f => {
+      const kullaniciAdi = f.dataset.b, b = $('[data-red]', f);
+      form(f, async g => { await api('kullaniciGuncelle', {...g, kullaniciAdi, aktif: true}); bildir('Hesap onaylandı.'); await ac('kisiler'); });
+      b.onclick = () => ikiAsama(b, 'Reddedilsin mi?', async () => { await api('basvuruReddet', {kullaniciAdi}); bildir('Başvuru silindi.'); await ac('kisiler'); });
     });
     $$('[data-k]', m).forEach(f => {
       const kullaniciAdi = f.dataset.k;
@@ -564,6 +599,8 @@ const EKRAN = {
     const a = ben.ayarlar;
     m.innerHTML = `<h1>Ayarlar</h1><form class="kart">
       <label>İş türleri <small>(virgülle ayırın)</small><textarea name="isTurleri" rows="3" required>${esc(a.isTurleri)}</textarea></label>
+      <div class="izgara"><label>Öğrenci hesap oluşturabilsin mi?<select name="kayitAcik"><option value="E">Evet, onayımla</option><option value="H"${a.kayitAcik === 'H' ? ' selected' : ''}>Hayır</option></select></label>
+      <label>Kayıt kodu <small>(boş: kod istenmez)</small><input name="kayitKodu" maxlength="60" autocomplete="off" value="${esc(a.kayitKodu)}"></label></div>
       <div class="izgara"><label>Dönemin ilk ayı<input type="month" name="donemBaslangic" value="${esc(a.donemBaslangic)}" required></label>
       <label>Dönemin son ayı<input type="month" name="donemBitis" value="${esc(a.donemBitis)}" required></label></div>
       <div class="izgara"><label>Günlük saat sınırı <small>(boş: sınırsız)</small><input name="gunlukSinir" inputmode="decimal" value="${esc(a.gunlukSinir)}"></label>
