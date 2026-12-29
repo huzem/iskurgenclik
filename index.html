@@ -70,6 +70,9 @@ button.g{cursor:pointer}button.g:disabled{cursor:default;opacity:.6}
 .aylar button{background:#fff;color:var(--yazi);border-color:var(--cizgi);padding:8px 4px}.aylar button[aria-pressed=true]{border:2px solid var(--ana)}
 .aylar .rozet{display:block;width:max-content;max-width:100%;margin:4px auto 0;font-size:.72rem;padding:1px 7px}
 .r-Seçilmedi{background:#e9eeed;color:var(--soluk)}
+progress{width:100%;height:10px;accent-color:var(--ana)}
+.ekler{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ekler a,.ekler button{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 12px;min-height:44px;border:1px solid var(--ana);border-radius:7px;color:var(--ana);background:#fff;text-decoration:none;font-weight:600;font-size:.9rem}
+.onizleme{display:block;max-width:100%;max-height:420px;border-radius:7px;border:1px solid var(--cizgi);margin:6px 0}
 pre{background:var(--zemin);padding:12px;border-radius:7px;overflow-x:auto}
 </style>
 </head>
@@ -79,7 +82,7 @@ pre{background:var(--zemin);padding:12px;border-radius:7px;overflow-x:auto}
 
 <script>
 /* Apps Script'te dağıtım yaptıktan sonra verilen, /exec ile biten adres: */
-const API_ADRESI = 'https://script.google.com/macros/s/AKfycbx9eOcT-BXcRMU-W4Pd9mFj0SNhZBIE1MD9HetcAAwyoByBHipEJZDyOc2mEvK4zXfRww/exec';
+const API_ADRESI = '';
 
 const kok = document.getElementById('kok');
 const $ = (s, k = document) => k.querySelector(s);
@@ -136,7 +139,7 @@ function girisEkrani() {
     <label>Şifre<input name="sifre" type="password" autocomplete="current-password" required></label>
     <button type="submit">Giriş yap</button>
     <p>Hesabın yok mu? <button type="button" class="ik" id="kaydol">Hesap oluştur</button></p>
-    <p class="soluk">Şifrenizi unuttuysanız yöneticinizden sıfırlamasını isteyin.</p></form></main>`;
+    <p class="soluk">Şifrenizi unuttuysanız adminden sıfırlamasını isteyin.</p></form></main>`;
   $('#kaydol').onclick = e => yap(e.target, async () => kayitEkrani(await api('kayitBilgisi')));
   form($('form'), async g => {
     const s = await api('giris', g);
@@ -146,9 +149,9 @@ function girisEkrani() {
 }
 
 function kayitEkrani(b) {
-  if (!b.acik) throw new Error('Yeni kayıt şu an kapalı. Yöneticinize başvurun.');
+  if (!b.acik) throw new Error('Yeni kayıt şu an kapalı. Admine başvurun.');
   kok.innerHTML = `<main class="ic"><form class="kart dar"><h1>Hesap oluştur</h1>
-    ${b.kodGerekli ? '<label>Kayıt kodu <small>(yöneticinin verdiği)</small><input name="kod" autocomplete="off" required></label>' : ''}
+    ${b.kodGerekli ? '<label>Kayıt kodu <small>(adminin verdiği)</small><input name="kod" autocomplete="off" required></label>' : ''}
     <label>Ad soyad<input name="adSoyad" minlength="5" maxlength="100" autocomplete="name" required></label>
     <label>Kullanıcı adı <small>(öğrenci numaran olabilir; T.C. kimlik no yazma)</small><input name="kullaniciAdi" minlength="3" maxlength="60" autocomplete="username" autocapitalize="none" required></label>
     <label>Çalıştığın birim<input name="birim" maxlength="100" required></label>
@@ -162,7 +165,7 @@ function kayitEkrani(b) {
     if (g.sifre !== g.tekrar) throw new Error('Şifreler aynı değil.');
     const {tekrar, ...veri} = g;
     await api('kayitOl', veri);
-    kok.innerHTML = '<main class="ic"><section class="kart dar"><h1>Başvurun alındı</h1><p>Yönetici onayladığında kendi belirlediğin şifreyle giriş yapabilirsin.</p><button>Girişe dön</button></section></main>';
+    kok.innerHTML = '<main class="ic"><section class="kart dar"><h1>Başvurun alındı</h1><p>Admin onayladığında kendi belirlediğin şifreyle giriş yapabilirsin.</p><button>Girişe dön</button></section></main>';
     $('main button').onclick = girisEkrani;
   });
 }
@@ -187,13 +190,17 @@ function sifreEkrani(aydinlatma, zorunlu) {
 /* ---------- Çerçeve ---------- */
 const SEKMELER = {
   ogrenci: {takvim: 'İmza ve takvim', secim: 'Gün seçimi', kayit: 'Kayıt gir', gecmis: 'Kayıtlarım'},
-  sorumlu: {bugun: 'Bugün', isler: 'İşler', ozet: 'Kim ne yaptı', cizelge: 'İmza çizelgesi', kayitlar: 'Kayıtlar', plan: 'Çalışma planı'},
-  yonetici: {bugun: 'Bugün', isler: 'İşler', ozet: 'Kim ne yaptı', cizelge: 'İmza çizelgesi', kayitlar: 'Kayıtlar', plan: 'Çalışma planı', kisiler: 'Kullanıcılar', ayarlar: 'Ayarlar'}
+  yonetici: {bugun: 'Bugün', calisma: 'Çalışmalar', isler: 'İşler', ozet: 'Kim ne yaptı', cizelge: 'İmza çizelgesi', kayitlar: 'Kayıtlar', plan: 'Çalışma planı', kisiler: 'Kullanıcılar', ayarlar: 'Ayarlar'}
 };
+/* Dönem başlamadan önceki deneme kayıtları da görünsün. */
+function aralikKur() {
+  const bu = ben.bugun.slice(0, 7);
+  aralik = {baslangic: bu < ben.donemBaslangic ? bu : ben.donemBaslangic, bitis: ben.donemBitis};
+}
 async function basla() {
   ben = await api('profil');
   ay = ben.bugun.slice(0, 7);
-  aralik = {baslangic: ben.donemBaslangic, bitis: ben.donemBitis};
+  aralikKur();
   sekme = Object.keys(SEKMELER[ben.rol])[0];
   cerceve();
 }
@@ -217,7 +224,7 @@ async function ac(s) {
   m.innerHTML = '<p class="soluk">Yükleniyor…</p>';
   try {
     if (s !== 'ayarlar') {
-      const [gelen, liste] = await Promise.all([api(({takvim: 'takvim', cizelge: 'cizelge', plan: 'planDurumu', secim: 'gunSecimi', isler: 'isler', ozet: 'rapor'})[s] || (ben.rol === 'ogrenci' ? 'kayitlarim' : 'tumKayitlar'), {ay: s === 'kayit' ? ben.bugun.slice(0, 7) : ay, ...aralik}), s === 'kayit' ? api('isler') : null]);
+      const [gelen, liste] = await Promise.all([api(({takvim: 'takvim', cizelge: 'cizelge', plan: 'planDurumu', secim: 'gunSecimi', isler: 'isler', ozet: 'rapor', calisma: 'rapor'})[s] || (ben.rol === 'ogrenci' ? 'kayitlarim' : 'tumKayitlar'), {ay: s === 'kayit' ? ben.bugun.slice(0, 7) : ay, ...aralik}), s === 'kayit' ? api('isler') : null]);
       if (sekme !== s || !m.isConnected) return;
       veri = gelen;
       if (liste) isListesi = liste.isler;
@@ -230,7 +237,47 @@ async function ac(s) {
 }
 
 const aySecici = ileri => `<label>Ay<input type="month" id="ay" value="${ay}"${ileri ? '' : ` max="${ben.bugun.slice(0, 7)}"`}></label>`;
+function aralikBagla() {
+  $('#r1').onchange = $('#r2').onchange = () => { if ($('#r1').value && $('#r2').value) { aralik = {baslangic: $('#r1').value, bitis: $('#r2').value}; ac(sekme); } };
+}
 function ayBagla() { $('#ay').onchange = e => { if (e.target.value) { ay = e.target.value; ac(sekme); } }; }
+
+const ilerlemeHtml = y => `<div class="soluk">%${esc(y)} tamam</div><progress max="100" value="${esc(y)}" aria-label="İlerleme"></progress>`;
+const baglantilar = r => r.baglanti.split(/\s+/).filter(b => /^https?:\/\//i.test(b));
+const boyutYaz = b => b < 1e6 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('tr-TR', {maximumFractionDigits: 1}) + ' MB';
+function eklerHtml(r) {
+  const l = baglantilar(r);
+  if (!l.length && !r.dosyalar.length) return '';
+  return `<div class="ekler">${l.map((b, i) => `<a href="${esc(b)}" target="_blank" rel="noopener noreferrer">Bağlantı${l.length > 1 ? ' ' + (i + 1) : ''}: ${esc(alanAdi(b))}</a>`).join('')}
+    ${r.dosyalar.map(d => `<button type="button" data-dosya="${esc(d.id)}">${esc(d.ad)} (${boyutYaz(d.boyut)})</button>`).join('')}</div>`;
+}
+function alanAdi(b) { try { return new URL(b).hostname; } catch (e) { return 'aç'; } }
+/* Görseller yerinde açılır, diğer dosyalar indirilir. */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dosya]');
+  if (!b) return;
+  const acik = b.parentElement.nextElementSibling;
+  if (acik && acik.dataset.onizle === b.dataset.dosya) return acik.remove();
+  yap(b, async () => {
+    bildir('Dosya getiriliyor…');
+    const d = await api('dosyaAl', {id: b.dataset.dosya});
+    const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.veri), c => c.charCodeAt(0))], {type: d.tur}));
+    if (d.tur.startsWith('image/')) {
+      const g = new Image(); g.className = 'onizleme'; g.alt = d.ad; g.dataset.onizle = b.dataset.dosya; g.src = u;
+      b.parentElement.after(g);
+    } else {
+      const a = document.createElement('a'); a.href = u; a.download = d.ad; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+    }
+    $('#bildirim').hidden = true;
+  });
+});
+const DOSYA_KABUL = '.pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
+const dosyaOku = f => new Promise((tamam, olmadi) => {
+  const o = new FileReader();
+  o.onload = () => tamam(o.result.split(',')[1] || ''); o.onerror = () => olmadi(new Error('Dosya okunamadı: ' + f.name));
+  o.readAsDataURL(f);
+});
 
 function kayitHtml(r, ad, alt = '') {
   return `<div class="kayit"><div class="sira ara"><b>${ad ? esc(ad) + ' · ' : ''}${tarihYaz(r.tarih)}, ${esc(r.giris)}–${esc(r.cikis)}</b>
@@ -238,7 +285,7 @@ function kayitHtml(r, ad, alt = '') {
     <div class="soluk">${r.isAdi ? `<b>${esc(r.isAdi)}</b> · ` : ''}${esc(r.isTuru)} · ${esc(r.durum)} · ${saatYaz(r.saat)} saat</div>
     <p>${esc(r.aciklama)}</p>
     ${r.sorun ? `<p class="uyari"><b>Destek isteği:</b> ${esc(r.sorun)}</p>` : ''}
-    ${/^https?:\/\//i.test(r.baglanti) ? `<p><a href="${esc(r.baglanti)}" target="_blank" rel="noopener noreferrer">Çıktıyı aç</a></p>` : ''}
+    ${r.ilerleme !== '' ? ilerlemeHtml(r.ilerleme) : ''}${eklerHtml(r)}
     ${r.onayNotu ? `<p class="uyari"><b>İade nedeni:</b> ${esc(r.onayNotu)}</p>` : ''}${alt}</div>`;
 }
 const sirala = l => [...l].sort((a, b) => (b.tarih + b.giris).localeCompare(a.tarih + a.giris));
@@ -270,7 +317,7 @@ const EKRAN = {
     m.innerHTML = `<h1>Bugün, ${tarihYaz(veri.bugun)}</h1><section class="kart">
       ${veri.bugunImza ? `<div class="sayi">İmzan alındı ✓</div><p>Saat ${esc(veri.bugunImza)}</p>`
         : `<p>${veri.bugunPlanli ? 'Bugün çalışma günün.' : 'Bugün planında görünmüyor. Yine de çalışıyorsan imza atabilirsin.'}</p><button class="buyuk" id="imza">Bugün için imza at</button>`}
-      <p class="soluk">Kâğıt çizelgeyi de imzalamayı unutma. Yanlış imzayı yalnızca sorumlun düzeltebilir.</p></section>
+      <p class="soluk">Kâğıt çizelgeyi de imzalamayı unutma. Yanlış imzayı yalnızca admin düzeltebilir.</p></section>
       <section class="kart">${aySecici(true)}<div class="takvim">${HAFTA.map(h => `<small>${h}</small>`).join('')}
       ${gunler.map((t, n) => { const [s, , a] = gunDurumu(t, veri.plan, veri.imza);
         return `<div class="g ${s}${t === veri.bugun ? ' b' : ''}"${n ? '' : ` style="grid-column:${haftaGunu(t) + 1}"`} title="${a}" aria-label="${n + 1}: ${a}">${n + 1}</div>`; }).join('')}</div>
@@ -413,15 +460,33 @@ const EKRAN = {
       <label>Durum<select name="durum">${sec(ben.durumlar, d.durum)}</select></label></div>
       <label>Yaptığın iş<textarea name="aciklama" rows="3" minlength="5" maxlength="500" required>${esc(d.aciklama)}</textarea></label>
       <label>Sorun veya destek isteği <small>(isteğe bağlı; sağlık bilgisi yazma)</small><textarea name="sorun" rows="2" maxlength="500">${esc(d.sorun)}</textarea></label>
-      <label>Çıktı bağlantısı <small>(isteğe bağlı)</small><input type="url" name="baglanti" maxlength="300" placeholder="https://" value="${esc(d.baglanti)}"></label>
+      <label id="iler">Ne kadarı bitti?<select name="ilerleme"><option value="">Belirtme</option>${[10, 25, 50, 75, 90].map(y => `<option value="${y}"${String(y) === d.ilerleme ? ' selected' : ''}>%${y}</option>`).join('')}</select></label>
+      <label>Bağlantılar <small>(isteğe bağlı, her satıra bir tane)</small><textarea name="baglanti" rows="2" maxlength="2000" placeholder="https://drive.google.com/…">${esc(d.baglanti)}</textarea></label>
+      <p class="soluk">Drive bağlantısında dosyanın paylaşımını adminlerin açabileceği biçimde ayarla.</p>
+      ${(d.dosyalar || []).map(x => `<div class="sira ara" style="margin-bottom:8px"><span>${esc(x.ad)}</span><button type="button" class="sil" data-ds="${esc(x.id)}">Dosyayı sil</button></div>`).join('')}
+      <label>Dosya ekle <small>(isteğe bağlı; en fazla 5 dosya, her biri 10 MB)</small><input type="file" id="dosyalar" multiple accept="${DOSYA_KABUL}"></label>
       <button type="submit">Kaydet</button></form>
       ${bugunku.length ? `<section class="kart"><h2>Bugünkü kayıtların</h2>${sirala(bugunku).map(r => kayitHtml(r)).join('')}</section>` : ''}`;
     const isSec = $('[name=isId]', m), turAyarla = () => { $('#tur').hidden = !!isSec.value; $('[name=isTuru]', m).disabled = !!isSec.value; };
     isSec.onchange = turAyarla; turAyarla();
+    const durumSec = $('[name=durum]', m), ilerAyarla = () => { $('#iler').hidden = durumSec.value === 'Bitti'; };
+    durumSec.onchange = ilerAyarla; ilerAyarla();
+    let kalanDosya = (d.dosyalar || []).length;
+    $$('[data-ds]', m).forEach(b => b.onclick = () => ikiAsama(b, 'Silinsin mi?', async () => {
+      await api('dosyaSil', {id: b.dataset.ds}); kalanDosya--; b.parentElement.remove(); bildir('Dosya silindi.');
+    }));
     $$('[data-sec]', m).forEach(b => b.onclick = () => { isSec.value = b.dataset.sec; turAyarla(); $('form', m).scrollIntoView(); $('[name=giris]', m).focus(); });
     form($('form', m), async g => {
-      await api('kayitKaydet', {kayit: {...g, id: d.id}});
-      bildir('Kaydedildi.');
+      const secilen = [...$('#dosyalar').files], buyuk = secilen.find(f => f.size > 10485760), dugme = $('form button[type=submit]', m);
+      if (buyuk) throw new Error(`${buyuk.name} 10 MB'tan büyük. Drive'a yükleyip bağlantısını ekle.`);
+      if (secilen.length + kalanDosya > 5) throw new Error('Bir kayda en fazla 5 dosya eklenebilir.');
+      const r = await api('kayitKaydet', {kayit: {...g, id: d.id}});
+      let sorun = '';
+      for (const [i, f] of secilen.entries()) {
+        dugme.textContent = `Dosya yükleniyor ${i + 1}/${secilen.length}…`;
+        try { await api('dosyaEkle', {kayitId: r.id, ad: f.name, veri: await dosyaOku(f)}); } catch (e) { sorun = e.message; }
+      }
+      sorun ? bildir(`Kayıt alındı ama dosya eklenemedi: ${sorun} Kayıtlarım'dan düzenleyip yeniden dene.`, true) : bildir('Kaydedildi.');
       const donus = duzenlenen ? 'gecmis' : 'kayit';
       duzenlenen = null;
       await ac(donus);
@@ -441,7 +506,7 @@ const EKRAN = {
     }));
   },
 
-  /* ---------- Sorumlu ve yönetici ---------- */
+  /* ---------- Admin ---------- */
   bugun(m) {
     const o = ogrenciler().filter(k => k.aktif), giren = new Set(veri.bugunku.map(r => r.kullaniciAdi));
     const planli = o.filter(k => veri.bugunPlan.includes(k.kullaniciAdi)), imzali = o.filter(k => veri.bugunImza.includes(k.kullaniciAdi));
@@ -486,6 +551,17 @@ const EKRAN = {
       form(f, g => karar([b.dataset.i], 'İade', g.not));
     });
   },
+  calisma(m) {
+    const l = sirala(veri.kayitlar.filter(r => (!suzgec.kisi || r.kullaniciAdi === suzgec.kisi) && (suzgec.hepsi || r.dosyalar.length || baglantilar(r).length)));
+    m.innerHTML = `<h1>Çalışmalar</h1><div class="kart"><div class="izgara"><label>İlk ay<input type="month" id="r1" value="${aralik.baslangic}"></label><label>Son ay<input type="month" id="r2" value="${aralik.bitis}"></label>
+      <label>Öğrenci<select id="fk"><option value="">Hepsi</option>${ogrenciler().map(k => `<option value="${esc(k.kullaniciAdi)}"${k.kullaniciAdi === suzgec.kisi ? ' selected' : ''}>${esc(k.adSoyad)}</option>`).join('')}</select></label></div>
+      <label><input type="checkbox" id="fh"${suzgec.hepsi ? ' checked' : ''}>Dosyası ve bağlantısı olmayan kayıtları da göster</label></div>
+      <section class="kart">${l.map(r => kayitHtml(r, adi(r.kullaniciAdi))).join('') || '<p>Bu aralıkta eklenmiş çalışma yok.</p>'}</section>`;
+    aralikBagla();
+    $('#fk').onchange = e => { suzgec.kisi = e.target.value; EKRAN.calisma(m); };
+    $('#fh').onchange = e => { suzgec.hepsi = e.target.checked; EKRAN.calisma(m); };
+  },
+
   isler(m) {
     const bildirilen = x => x.durum === 'Açık' && Object.values(x.emek).some(e => e.bitti);
     const l = veri.isler.filter(x => isSuzgec === 'Hepsi' || x.durum === isSuzgec)
@@ -500,10 +576,10 @@ const EKRAN = {
         return `<div class="kayit"><div class="sira ara"><b>${esc(x.baslik)}</b><span class="rozet ${x.durum === 'Tamamlandı' ? 'r-Onaylandı' : gec ? 'r-İade' : bildirilen(x) ? 'r-Bekliyor' : ''}">${gec ? 'Gecikti' : bildirilen(x) ? 'Bitti bildirildi' : esc(x.durum)}</span></div>
         <div class="soluk">${[x.tur, x.birim || 'Bütün birimler', x.sonTarih && 'Son tarih ' + tarihYaz(x.sonTarih), x.tamamlanma && 'Tamamlandı ' + tarihYaz(x.tamamlanma)].filter(Boolean).map(esc).join(' · ')}</div>
         ${x.aciklama ? `<p>${esc(x.aciklama)}</p>` : ''}<p><b>Atanan:</b> ${x.atananlar.map(a => esc(adi(a))).join(', ') || 'Herkese açık'}</p>
-        ${e.length ? `<table>${e.map(([k, v]) => `<tr><td>${esc(adi(k))}${v.bitti ? ' <span class="rozet">bitti dedi</span>' : ''}<div class="soluk">${v.kayit} kayıt, son ${tarihYaz(v.son)}</div></td><td class="n">${saatYaz(v.saat)} saat</td></tr>`).join('')}
+        ${e.length ? `<table>${e.map(([k, v]) => `<tr><td>${esc(adi(k))}${v.bitti ? ' <span class="rozet">bitti dedi</span>' : ''}<div class="soluk">${v.kayit} kayıt, son ${tarihYaz(v.son)}</div>${v.ilerleme !== '' ? ilerlemeHtml(v.ilerleme) : ''}</td><td class="n">${saatYaz(v.saat)} saat</td></tr>`).join('')}
           <tr><td><b>Toplam</b></td><td class="n"><b>${saatYaz(e.reduce((t, [, v]) => t + v.saat, 0))} saat</b></td></tr></table>` : '<p class="soluk">Henüz çalışma kaydı yok.</p>'}
-        ${x.duzenlenebilir ? `<div class="sira" style="margin-top:10px">${x.durum === 'Açık' ? `<button data-i="${esc(x.id)}" data-y="Tamamlandı">Tamamlandı</button><button class="ik" data-e="${esc(x.id)}">Düzenle</button><button class="sil" data-i="${esc(x.id)}" data-y="İptal">İptal et</button>`
-          : `<button class="ik" data-i="${esc(x.id)}" data-y="Açık">Yeniden aç</button>`}</div>` : ''}</div>`; }).join('') || '<p>Bu durumda iş yok.</p>'}</section>`;
+        <div class="sira" style="margin-top:10px">${x.durum === 'Açık' ? `<button data-i="${esc(x.id)}" data-y="Tamamlandı">Tamamlandı</button><button class="ik" data-e="${esc(x.id)}">Düzenle</button><button class="sil" data-i="${esc(x.id)}" data-y="İptal">İptal et</button>`
+          : `<button class="ik" data-i="${esc(x.id)}" data-y="Açık">Yeniden aç</button>`}</div></div>`; }).join('') || '<p>Bu durumda iş yok.</p>'}</section>`;
     $('#fi').onchange = e => { isSuzgec = e.target.value; EKRAN.isler(m); };
     $('#yeni').onclick = () => isFormu({atananlar: []});
     $$('[data-e]', m).forEach(b => b.onclick = () => isFormu(veri.isler.find(x => x.id === b.dataset.e)));
@@ -544,32 +620,31 @@ const EKRAN = {
       <p class="soluk">Tamamlanan sayısı, senin kapattığın işler ile listede olmayan ve öğrencinin "Bitti" dediği kayıtların toplamıdır. Saatler öğrenci beyanıdır.</p></section>
       ${kucuk('İşe göre', isGrubu(veri.kayitlar).map(x => [x.ad, x.saat]))}
       <div class="izgara">${kucuk('İş türüne göre', grup(r => r.isTuru))}${kucuk('Birime göre', grup(r => (veri.kisiler.find(k => k.kullaniciAdi === r.kullaniciAdi) || {}).birim))}</div>`;
-    const degis = () => { if ($('#r1').value && $('#r2').value) { aralik = {baslangic: $('#r1').value, bitis: $('#r2').value}; ac('ozet'); } };
-    $('#r1').onchange = degis; $('#r2').onchange = degis;
+    aralikBagla();
     const ek = `${aralik.baslangic}_${aralik.bitis}.csv`;
     $('#c1').onclick = () => indir('iskur-kim-ne-yapti-' + ek, [['Ad soyad', 'Kullanıcı adı', 'Birim', 'İş', 'Durum', 'Kayıt', 'Saat'],
       ...satir.flatMap(s => [...s.isler.map(x => [s.adSoyad, s.kullaniciAdi, s.birim, x.ad, durum(x), x.kayit, saatCsv(x.saat)]),
         [s.adSoyad, s.kullaniciAdi, s.birim, 'TOPLAM', `${s.tamam} tamamlanan, ${s.imza} imza`, s.isler.reduce((t, x) => t + x.kayit, 0), saatCsv(s.toplam)]])]);
-    $('#c2').onclick = () => indir('iskur-kayitlar-' + ek, [['Tarih', 'Kullanıcı adı', 'Ad soyad', 'Giriş', 'Çıkış', 'Saat', 'İş', 'İş türü', 'Açıklama', 'Durum', 'Destek isteği', 'Bağlantı', 'Onay'],
-      ...sirala(veri.kayitlar).reverse().map(r => [tarihYaz(r.tarih), r.kullaniciAdi, adi(r.kullaniciAdi), r.giris, r.cikis, saatCsv(r.saat), r.isAdi, r.isTuru, r.aciklama, r.durum, r.sorun, r.baglanti, r.onay])]);
+    $('#c2').onclick = () => indir('iskur-kayitlar-' + ek, [['Tarih', 'Kullanıcı adı', 'Ad soyad', 'Giriş', 'Çıkış', 'Saat', 'İş', 'İş türü', 'Açıklama', 'Durum', 'Destek isteği', 'Bağlantı', 'Dosyalar', 'İlerleme (%)', 'Onay'],
+      ...sirala(veri.kayitlar).reverse().map(r => [tarihYaz(r.tarih), r.kullaniciAdi, adi(r.kullaniciAdi), r.giris, r.cikis, saatCsv(r.saat), r.isAdi, r.isTuru, r.aciklama, r.durum, r.sorun, r.baglanti, r.dosyalar.map(d => d.ad).join(', '), r.ilerleme, r.onay])]);
   },
 
-  /* ---------- Yalnızca yönetici ---------- */
   kisiler(m) {
-    const rol = {ogrenci: 'Öğrenci', sorumlu: 'Birim sorumlusu', yonetici: 'Yönetici'};
+    const rol = {ogrenci: 'Öğrenci', yonetici: 'Admin'};
     m.innerHTML = `<h1>Kullanıcılar</h1><div id="sifreler"></div>
       ${veri.basvurular.length ? `<section class="kart"><h2>Onay bekleyen hesaplar</h2>${veri.basvurular.map(k => `<form class="kayit" data-b="${esc(k.kullaniciAdi)}"><b>${esc(k.kullaniciAdi)}</b>
         <div class="izgara"><label>Ad soyad<input name="adSoyad" value="${esc(k.adSoyad)}" maxlength="100" required></label><label>Birim<input name="birim" value="${esc(k.birim)}" maxlength="100"></label></div>
         <div class="sira"><button type="submit">Onayla</button><button type="button" class="sil" data-red>Reddet</button></div></form>`).join('')}
         <p class="soluk">Tanımadığın kişiyi onaylama. Birim adını onaylamadan önce düzeltebilirsin.</p></section>` : ''}
       <form class="kart"><h2>Kullanıcı ekle</h2>
-      <label>Rol<select name="rol"><option value="ogrenci">Öğrenci</option><option value="sorumlu">Birim sorumlusu (yalnızca kendi birimini görür)</option><option value="yonetici">Yönetici</option></select></label>
+      <label>Rol<select name="rol"><option value="ogrenci">Öğrenci</option><option value="yonetici">Admin (her şeyi görür ve değiştirir)</option></select></label>
       <label>Liste <small>(her satıra bir kişi: kullanıcı adı; ad soyad; birim)</small>
       <textarea name="liste" rows="4" required placeholder="kullaniciadi; Ad Soyad; Birim"></textarea></label>
       <button type="submit">Ekle ve şifre üret</button></form>
       <section class="kart">${[...veri.kisiler].sort((a, b) => a.adSoyad.localeCompare(b.adSoyad, 'tr')).map(k => `<form class="kayit" data-k="${esc(k.kullaniciAdi)}">
-        <div class="sira ara"><b>${esc(k.kullaniciAdi)}</b><span class="rozet">${rol[k.rol]}${k.aktif ? '' : ' · kapalı'}</span></div>
-        <div class="izgara"><label>Ad soyad<input name="adSoyad" value="${esc(k.adSoyad)}" maxlength="100" required></label><label>Birim<input name="birim" value="${esc(k.birim)}" maxlength="100"></label></div>
+        <div class="sira ara"><b>${esc(k.kullaniciAdi)}</b><span class="rozet">${rol[k.rol] || 'Rol seçin'}${k.aktif ? '' : ' · kapalı'}</span></div>
+        <div class="izgara"><label>Ad soyad<input name="adSoyad" value="${esc(k.adSoyad)}" maxlength="100" required></label><label>Birim<input name="birim" value="${esc(k.birim)}" maxlength="100"></label>
+        ${k.kullaniciAdi === ben.kullaniciAdi ? '' : `<label>Yetki<select name="rol">${Object.entries(rol).map(([r, a]) => `<option value="${r}"${r === k.rol ? ' selected' : ''}>${a}</option>`).join('')}</select></label>`}</div>
         <label><input type="checkbox" name="aktif"${k.aktif ? ' checked' : ''}>Hesap açık</label>
         <div class="sira"><button type="submit" class="ik">Kaydet</button><button type="button" class="ik" data-r>Şifre sıfırla</button></div></form>`).join('')}</section>`;
     form($('main > form:not([data-b])'), async g => {
@@ -588,7 +663,7 @@ const EKRAN = {
     $$('[data-k]', m).forEach(f => {
       const kullaniciAdi = f.dataset.k;
       form(f, async g => {
-        await api('kullaniciGuncelle', {kullaniciAdi, adSoyad: g.adSoyad, birim: g.birim, aktif: !!g.aktif});
+        await api('kullaniciGuncelle', {kullaniciAdi, adSoyad: g.adSoyad, birim: g.birim, rol: g.rol, aktif: !!g.aktif});
         bildir('Kaydedildi.'); await ac('kisiler');
       });
       const b = $('[data-r]', f);
@@ -610,7 +685,7 @@ const EKRAN = {
       <label>Resmî tatiller <small>(GG.AA.YYYY, virgülle ayırın; plan uygulanırken atlanır)</small><textarea name="tatiller" rows="4">${esc(a.tatiller)}</textarea></label>
       <label>KVKK aydınlatma metni <small>(ilk girişte gösterilir)</small><textarea name="aydinlatmaMetni" rows="6" maxlength="10000">${esc(a.aydinlatmaMetni)}</textarea></label>
       <button type="submit">Kaydet</button></form>`;
-    form($('form', m), async g => { await api('ayarKaydet', {ayarlar: g}); ben = await api('profil'); aralik = {baslangic: ben.donemBaslangic, bitis: ben.donemBitis}; bildir('Ayarlar kaydedildi.'); });
+    form($('form', m), async g => { await api('ayarKaydet', {ayarlar: g}); ben = await api('profil'); aralikKur(); bildir('Ayarlar kaydedildi.'); });
   }
 };
 
@@ -620,7 +695,7 @@ function isFormu(x) {
     <label>İşin adı<input name="baslik" minlength="3" maxlength="120" value="${esc(x.baslik)}" required></label>
     <div class="izgara"><label>İş türü<select name="tur" required><option value="">Seçin</option>${turler.map(t => `<option${t === x.tur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
     <label>Son tarih <small>(isteğe bağlı)</small><input type="date" name="sonTarih" value="${esc(x.sonTarih)}"></label>
-    ${ben.rol === 'yonetici' ? `<label>Birim <small>(boş: hepsi)</small><input name="birim" list="birimler" maxlength="100" value="${esc(x.birim)}"><datalist id="birimler">${birimler.map(b => `<option value="${esc(b)}">`).join('')}</datalist></label>` : ''}</div>
+    <label>Birim <small>(boş: hepsi)</small><input name="birim" list="birimler" maxlength="100" value="${esc(x.birim)}"><datalist id="birimler">${birimler.map(b => `<option value="${esc(b)}">`).join('')}</datalist></label></div>
     <label>Açıklama <small>(isteğe bağlı)</small><textarea name="aciklama" rows="2" maxlength="500">${esc(x.aciklama)}</textarea></label>
     <fieldset class="gunler"><legend>Kime? <small class="soluk">(seçmezsen herkese açık olur)</small></legend>${ogrenciler().filter(k => k.aktif || x.atananlar.includes(k.kullaniciAdi)).map(k =>
       `<label><input type="checkbox" name="atanan" value="${esc(k.kullaniciAdi)}"${x.atananlar.includes(k.kullaniciAdi) ? ' checked' : ''}><span>${esc(k.adSoyad)}</span></label>`).join('')}</fieldset>
