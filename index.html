@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>İŞKUR Öğrenci Takip</title>
+<style>
+:root{--zemin:#f3f5f4;--kart:#fff;--yazi:#18302d;--soluk:#5a6d6a;--cizgi:#d5dedc;--ana:#0f5c55;--acik:#e1efec;
+--iyi:#1d6b3a;--iyiz:#e0f2e6;--bek:#7a5200;--bekz:#fdf0d2;--kotu:#a32b22;--kotuz:#fbe5e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+header{background:var(--ana);color:#fff}
+.ic{max-width:1040px;margin:auto;padding:12px 16px}
+header .ic{display:flex;gap:12px;align-items:center;justify-content:space-between}
+header b{display:block;line-height:1.25}header small{opacity:.85}
+header button{background:transparent;border:1px solid #ffffff80;color:#fff;white-space:nowrap}
+nav{background:var(--kart);border-bottom:1px solid var(--cizgi)}
+nav .ic{display:flex;gap:4px;overflow-x:auto;padding-top:0;padding-bottom:0}
+nav button{background:none;color:var(--soluk);border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
+nav button[aria-current=true]{color:var(--ana);border-color:var(--ana)}
+main{padding-bottom:60px!important}
+h1{font-size:1.35rem;margin:14px 0}h2{font-size:1.08rem;margin:0 0 12px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:16px;margin-bottom:14px}
+.dar{max-width:420px;margin:7vh auto}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:12px}
+label small{font-weight:400;color:var(--soluk)}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #a9b9b6;border-radius:7px;min-height:44px}
+input[type=checkbox]{display:inline-block;width:20px;min-height:20px;height:20px;margin:0 8px 0 0;vertical-align:middle}
+:focus-visible{outline:3px solid #e0a030;outline-offset:1px}
+button{font:inherit;font-weight:600;padding:9px 15px;min-height:44px;border-radius:7px;border:1px solid var(--ana);background:var(--ana);color:#fff;cursor:pointer}
+button.ik{background:#fff;color:var(--ana)}button.sil{background:#fff;color:var(--kotu);border-color:var(--kotu)}
+button:disabled{opacity:.55;cursor:wait}
+.izgara{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sira{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ara{justify-content:space-between}
+.soluk{color:var(--soluk);font-size:.9rem}
+.sayi{font-size:1.7rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.rozet{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.8rem;font-weight:600;background:var(--acik);color:var(--ana)}
+.r-Onaylandı{background:var(--iyiz);color:var(--iyi)}.r-Bekliyor{background:var(--bekz);color:var(--bek)}.r-İade{background:var(--kotuz);color:var(--kotu)}
+.kayit{border-top:1px solid var(--cizgi);padding:12px 0}.kayit:first-of-type{border-top:0}
+.kayit p{margin:5px 0;overflow-wrap:anywhere;white-space:pre-line}
+.uyari{background:var(--kotuz);color:var(--kotu);padding:7px 11px;border-radius:7px}
+.tablo{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--cizgi);vertical-align:middle}th{font-size:.85rem;color:var(--soluk)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+#bildirim{position:fixed;left:16px;right:16px;bottom:18px;max-width:480px;margin:auto;padding:13px 16px;border-radius:9px;background:#18302d;color:#fff;z-index:9}
+#bildirim.h{background:var(--kotu)}
+main.genis{max-width:1500px}
+.takvim{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.takvim small{color:var(--soluk);font-weight:600}
+.g{border:1px solid transparent;border-radius:7px;padding:8px 0;min-height:44px;background:var(--zemin);color:var(--soluk);font-variant-numeric:tabular-nums}
+.g.p{background:#fff;border-color:var(--ana);color:var(--ana);font-weight:700}
+.g.i{background:var(--ana);border-color:var(--ana);color:#fff;font-weight:700}
+.g.d{background:#fff;border:2px dashed var(--ana);color:var(--ana);font-weight:700}
+.g.e{background:var(--kotuz);border-color:var(--kotu);color:var(--kotu);font-weight:700}
+.g.t{background:repeating-linear-gradient(45deg,#e3e8e7 0 5px,#f3f5f4 5px 10px)}
+.g.b{outline:3px solid #e0a030}
+.acik{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:.85rem}.acik .g{display:inline-block;width:28px;min-height:26px;padding:1px 0;margin-right:6px;text-align:center}
+.cz th,.cz td{padding:3px 2px;text-align:center}.cz .g{width:32px;min-height:34px;padding:0;font-size:.85rem}
+.cz th:first-child,.cz td:first-child{position:sticky;left:0;background:var(--kart);text-align:left;min-width:120px;padding-right:8px;z-index:1}
+.gunler{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0}.gunler legend{font-weight:600;padding:0 0 6px}
+.gunler label{margin:0;position:relative}.gunler input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.gunler span{display:block;min-width:44px;padding:9px 6px;text-align:center;border:1px solid #a9b9b6;border-radius:7px}
+.gunler input:checked+span{background:var(--ana);border-color:var(--ana);color:#fff}.gunler input:focus-visible+span{outline:3px solid #e0a030}
+.buyuk{width:100%;font-size:1.15rem;min-height:58px}
+button.g{cursor:pointer}button.g:disabled{cursor:default;opacity:.6}
+.takvim .hg{padding:4px 0;min-height:44px;background:#fff;color:var(--ana);font-size:.85rem}
+.aylar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.aylar button{background:#fff;color:var(--yazi);border-color:var(--cizgi);padding:8px 4px}.aylar button[aria-pressed=true]{border:2px solid var(--ana)}
+.aylar .rozet{display:block;width:max-content;max-width:100%;margin:4px auto 0;font-size:.72rem;padding:1px 7px}
+.r-Seçilmedi{background:#e9eeed;color:var(--soluk)}
+pre{background:var(--zemin);padding:12px;border-radius:7px;overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="kok"></div>
+<div id="bildirim" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* Apps Script'te dağıtım yaptıktan sonra verilen, /exec ile biten adres: */
+const API_ADRESI = '';
+
+const kok = document.getElementById('kok');
+const $ = (s, k = document) => k.querySelector(s);
+const $$ = (s, k = document) => [...k.querySelectorAll(s)];
+const esc = d => String(d ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saatYaz = s => Number(s).toLocaleString('tr-TR', {maximumFractionDigits: 2});
+const tarihYaz = t => t.split('-').reverse().join('.');
+const topla = l => l.reduce((t, r) => t + r.saat, 0);
+
+let jeton = null, ben = null, sekme = '', ay = '', veri = null, duzenlenen = null, suzgec = {kisi: '', onay: ''}, kip = 'imzaDuzelt', isSuzgec = 'Açık', aralik = null, isListesi = [], seciliIs = '', secAy = '';
+try { jeton = sessionStorage.getItem('iskur_jeton'); } catch (e) {}
+function jetonYaz(j) {
+  jeton = j;
+  try { j ? sessionStorage.setItem('iskur_jeton', j) : sessionStorage.removeItem('iskur_jeton'); } catch (e) {}
+}
+
+let zaman;
+function bildir(m, h) {
+  const b = $('#bildirim');
+  b.textContent = m; b.className = h ? 'h' : ''; b.hidden = false;
+  clearTimeout(zaman); zaman = setTimeout(() => b.hidden = true, h ? 6000 : 3000);
+}
+
+async function api(islem, ek = {}) {
+  if (!API_ADRESI) throw new Error('index.html içindeki API_ADRESI henüz girilmemiş.');
+  let c;
+  try {
+    // İçerik türü bilerek belirtilmiyor: Apps Script ön denetim (preflight) isteğini yanıtlamaz.
+    const y = await fetch(API_ADRESI, {method: 'POST', body: JSON.stringify({...ek, islem, jeton})});
+    c = await y.json();
+  } catch (e) { throw new Error('Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.'); }
+  if (c.tamam) return c.veri;
+  if (c.kod === 'OTURUM' || c.kod === 'SIFRE') { jetonYaz(null); girisEkrani(); }
+  throw new Error(c.hata);
+}
+
+/* Düğmeyi kilitleyip işi yapar, hatayı gösterir. */
+async function yap(dugme, is) {
+  if (dugme) dugme.disabled = true;
+  try { await is(); } catch (e) { bildir(e.message, true); }
+  finally { if (dugme) dugme.disabled = false; }
+}
+function form(f, is) {
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    yap($('button[type=submit]', f), () => is(Object.fromEntries(new FormData(f))));
+  });
+}
+
+/* ---------- Giriş ---------- */
+function girisEkrani() {
+  kok.innerHTML = `<main class="ic"><form class="kart dar"><h1>İŞKUR Öğrenci Takip</h1>
+    <label>Kullanıcı adı<input name="kullaniciAdi" autocomplete="username" autocapitalize="none" required></label>
+    <label>Şifre<input name="sifre" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Giriş yap</button>
+    <p class="soluk">Şifrenizi unuttuysanız yöneticinizden sıfırlamasını isteyin.</p></form></main>`;
+  form($('form'), async g => {
+    const s = await api('giris', g);
+    jetonYaz(s.jeton);
+    s.sifreDegismeli ? sifreEkrani(s.aydinlatmaMetni, true) : await basla();
+  });
+}
+
+function sifreEkrani(aydinlatma, zorunlu) {
+  kok.innerHTML = `<main class="ic"><form class="kart dar"><h1>${zorunlu ? 'Yeni şifrenizi belirleyin' : 'Şifre değiştir'}</h1>
+    <label>${zorunlu ? 'Size verilen geçici şifre' : 'Mevcut şifre'}<input name="eski" type="password" autocomplete="current-password" required></label>
+    <label>Yeni şifre <small>(en az 8 karakter)</small><input name="yeni" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Yeni şifre, tekrar<input name="tekrar" type="password" autocomplete="new-password" required></label>
+    ${zorunlu && aydinlatma ? `<details open><summary>Kişisel verilere ilişkin aydınlatma metni</summary><p class="soluk" style="white-space:pre-line">${esc(aydinlatma)}</p></details>
+    <label><input type="checkbox" required>Aydınlatma metnini okudum.</label>` : ''}
+    <div class="sira"><button type="submit">Kaydet</button>${zorunlu ? '' : '<button type="button" class="ik" id="vazgec">Vazgeç</button>'}</div></form></main>`;
+  if (!zorunlu) $('#vazgec').onclick = () => cerceve();
+  form($('form'), async g => {
+    if (g.yeni !== g.tekrar) throw new Error('Yeni şifreler aynı değil.');
+    jetonYaz((await api('sifreDegistir', {eski: g.eski, yeni: g.yeni})).jeton);
+    bildir('Şifreniz değiştirildi.');
+    await basla();
+  });
+}
+
+/* ---------- Çerçeve ---------- */
+const SEKMELER = {
+  ogrenci: {takvim: 'İmza ve takvim', secim: 'Gün seçimi', kayit: 'Kayıt gir', gecmis: 'Kayıtlarım'},
+  sorumlu: {bugun: 'Bugün', isler: 'İşler', ozet: 'Kim ne yaptı', cizelge: 'İmza çizelgesi', kayitlar: 'Kayıtlar', plan: 'Çalışma planı'},
+  yonetici: {bugun: 'Bugün', isler: 'İşler', ozet: 'Kim ne yaptı', cizelge: 'İmza çizelgesi', kayitlar: 'Kayıtlar', plan: 'Çalışma planı', kisiler: 'Kullanıcılar', ayarlar: 'Ayarlar'}
+};
+async function basla() {
+  ben = await api('profil');
+  ay = ben.bugun.slice(0, 7);
+  aralik = {baslangic: ben.donemBaslangic, bitis: ben.donemBitis};
+  sekme = Object.keys(SEKMELER[ben.rol])[0];
+  cerceve();
+}
+function cerceve() {
+  kok.innerHTML = `<header><div class="ic"><div><b>${esc(ben.adSoyad)}</b><small>${esc(ben.birim || 'İŞKUR Öğrenci Takip')}</small></div>
+    <div class="sira"><button id="sifre">Şifre</button><button id="cikis">Çıkış</button></div></div></header>
+    <nav><div class="ic">${Object.entries(SEKMELER[ben.rol]).map(([k, a]) => `<button data-s="${k}">${a}</button>`).join('')}</div></nav>
+    <main class="ic" id="icerik"></main>`;
+  $('#sifre').onclick = () => sifreEkrani('', false);
+  $('#cikis').onclick = () => { api('cikis').catch(() => {}); jetonYaz(null); veri = null; girisEkrani(); };
+  $$('nav button').forEach(b => b.onclick = () => { duzenlenen = null; ac(b.dataset.s); });
+  ac(sekme);
+}
+async function ac(s) {
+  sekme = s;
+  $$('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.s === s));
+  $('nav [aria-current=true]').scrollIntoView({block: 'nearest', inline: 'center'});
+  const m = $('#icerik');
+  m.classList.toggle('genis', s === 'cizelge');
+  if (!['takvim', 'cizelge'].includes(s) && ay > ben.bugun.slice(0, 7)) ay = ben.bugun.slice(0, 7);
+  m.innerHTML = '<p class="soluk">Yükleniyor…</p>';
+  try {
+    if (s !== 'ayarlar') {
+      const [gelen, liste] = await Promise.all([api(({takvim: 'takvim', cizelge: 'cizelge', plan: 'planDurumu', secim: 'gunSecimi', isler: 'isler', ozet: 'rapor'})[s] || (ben.rol === 'ogrenci' ? 'kayitlarim' : 'tumKayitlar'), {ay: s === 'kayit' ? ben.bugun.slice(0, 7) : ay, ...aralik}), s === 'kayit' ? api('isler') : null]);
+      if (sekme !== s || !m.isConnected) return;
+      veri = gelen;
+      if (liste) isListesi = liste.isler;
+    }
+    EKRAN[s](m);
+  } catch (e) {
+    bildir(e.message, true);
+    if (m.isConnected) { m.innerHTML = '<p>Yüklenemedi.</p><button>Yeniden dene</button>'; $('button', m).onclick = () => ac(s); }
+  }
+}
+
+const aySecici = ileri => `<label>Ay<input type="month" id="ay" value="${ay}"${ileri ? '' : ` max="${ben.bugun.slice(0, 7)}"`}></label>`;
+function ayBagla() { $('#ay').onchange = e => { if (e.target.value) { ay = e.target.value; ac(sekme); } }; }
+
+function kayitHtml(r, ad, alt = '') {
+  return `<div class="kayit"><div class="sira ara"><b>${ad ? esc(ad) + ' · ' : ''}${tarihYaz(r.tarih)}, ${esc(r.giris)}–${esc(r.cikis)}</b>
+    <span class="rozet r-${esc(r.onay)}">${esc(r.onay)}</span></div>
+    <div class="soluk">${r.isAdi ? `<b>${esc(r.isAdi)}</b> · ` : ''}${esc(r.isTuru)} · ${esc(r.durum)} · ${saatYaz(r.saat)} saat</div>
+    <p>${esc(r.aciklama)}</p>
+    ${r.sorun ? `<p class="uyari"><b>Destek isteği:</b> ${esc(r.sorun)}</p>` : ''}
+    ${/^https?:\/\//i.test(r.baglanti) ? `<p><a href="${esc(r.baglanti)}" target="_blank" rel="noopener noreferrer">Çıktıyı aç</a></p>` : ''}
+    ${r.onayNotu ? `<p class="uyari"><b>İade nedeni:</b> ${esc(r.onayNotu)}</p>` : ''}${alt}</div>`;
+}
+const sirala = l => [...l].sort((a, b) => (b.tarih + b.giris).localeCompare(a.tarih + a.giris));
+const adi = k => (veri.kisiler.find(x => x.kullaniciAdi === k) || {}).adSoyad || k;
+const ogrenciler = () => veri.kisiler.filter(k => k.rol === 'ogrenci').sort((a, b) => a.adSoyad.localeCompare(b.adSoyad, 'tr'));
+
+const HAFTA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const haftaGunu = t => (new Date(t + 'T00:00:00Z').getUTCDay() + 6) % 7;
+const ayGunleri = (h = ay) => {
+  const [y, a] = h.split('-').map(Number);
+  return Array.from({length: new Date(Date.UTC(y, a, 0)).getUTCDate()}, (_, i) => `${h}-${String(i + 1).padStart(2, '0')}`);
+};
+const ayAdi = (h, uzun = true) => new Date(h + '-01T00:00:00Z').toLocaleDateString('tr-TR', {month: 'long', timeZone: 'UTC', ...(uzun ? {year: 'numeric'} : {})});
+const gunListesi = (h, l) => l.map(g => `${g} ${HAFTA[haftaGunu(`${h}-${String(g).padStart(2, '0')}`)]}`).join(', ');
+const secimDurumu = (talep, plan) => talep && talep.durum !== 'Onaylandı' ? talep.durum : plan.length ? 'Onaylandı' : 'Seçilmedi';
+/* Bir günün durumu: imzalı, plan dışı imza, imzasız geçmiş gün, planlı, tatil, boş */
+function gunDurumu(t, plan, imza) {
+  const g = +t.slice(8), p = plan.includes(g), i = imza.includes(g);
+  if (i) return p ? ['i', '✓', 'imzalı'] : ['d', '✓', 'plan dışı imza'];
+  if (p) return t < veri.bugun ? ['e', '✗', 'planlı, imza yok'] : ['p', '○', 'planlı'];
+  return veri.tatiller.includes(t) ? ['t', '', 'resmî tatil'] : ['', '', 'boş'];
+}
+const ACIKLAMA = `<div class="acik">${[['p', '○', 'Planlı'], ['i', '✓', 'İmzalı'], ['e', '✗', 'İmza yok'], ['d', '✓', 'Plan dışı imza'], ['t', '', 'Resmî tatil']]
+  .map(([s, i, a]) => `<span><span class="g ${s}">${i}</span>${a}</span>`).join('')}</div>`;
+
+const EKRAN = {
+  takvim(m) {
+    const gunler = ayGunleri();
+    m.innerHTML = `<h1>Bugün, ${tarihYaz(veri.bugun)}</h1><section class="kart">
+      ${veri.bugunImza ? `<div class="sayi">İmzan alındı ✓</div><p>Saat ${esc(veri.bugunImza)}</p>`
+        : `<p>${veri.bugunPlanli ? 'Bugün çalışma günün.' : 'Bugün planında görünmüyor. Yine de çalışıyorsan imza atabilirsin.'}</p><button class="buyuk" id="imza">Bugün için imza at</button>`}
+      <p class="soluk">Kâğıt çizelgeyi de imzalamayı unutma. Yanlış imzayı yalnızca sorumlun düzeltebilir.</p></section>
+      <section class="kart">${aySecici(true)}<div class="takvim">${HAFTA.map(h => `<small>${h}</small>`).join('')}
+      ${gunler.map((t, n) => { const [s, , a] = gunDurumu(t, veri.plan, veri.imza);
+        return `<div class="g ${s}${t === veri.bugun ? ' b' : ''}"${n ? '' : ` style="grid-column:${haftaGunu(t) + 1}"`} title="${a}" aria-label="${n + 1}: ${a}">${n + 1}</div>`; }).join('')}</div>
+      <p><b>${veri.plan.length}</b> planlı gün, <b>${veri.imza.length}</b> imza</p>${ACIKLAMA}</section>`;
+    ayBagla();
+    if ($('#imza')) $('#imza').onclick = e => ikiAsama(e.target, 'Onaylıyor musun? Yeniden dokun', async () => {
+      await api('imzala'); bildir('İmzan alındı.'); await ac('takvim');
+    });
+  },
+
+  secim(m) {
+    const acik = x => x.ay >= veri.bugun.slice(0, 7);
+    if (!veri.aylar.some(x => x.ay === secAy)) secAy = (veri.aylar.find(acik) || veri.aylar[0] || {}).ay;
+    const x = veri.aylar.find(q => q.ay === secAy);
+    if (!x) { m.innerHTML = '<p>Dönem henüz tanımlanmamış.</p>'; return; }
+    const durum = secimDurumu(x.talep, x.plan), gunler = ayGunleri(x.ay);
+    const secili = new Set(durum === 'Bekliyor' || durum === 'İade' ? x.talep.gunler : x.plan);
+    const olur = t => t >= veri.bugun && !veri.tatiller.includes(t);
+    m.innerHTML = `<h1>Hangi günler çalışacaksın?</h1><div class="aylar">${veri.aylar.map(q => { const d = secimDurumu(q.talep, q.plan);
+      return `<button data-ay="${q.ay}" aria-pressed="${q.ay === x.ay}">${ayAdi(q.ay, false)}<span class="rozet r-${d}">${d}</span></button>`; }).join('')}</div>
+      <section class="kart"><h2>${ayAdi(x.ay)}</h2>
+      ${durum === 'İade' ? `<p class="uyari"><b>İade nedeni:</b> ${esc(x.talep.not)}</p>` : ''}
+      ${durum === 'Bekliyor' ? `<p>Seçimin onay bekliyor. ${x.plan.length ? 'Onaylanana kadar önceki planın geçerli.' : ''}</p>` : ''}
+      <p class="soluk">Güne dokun. Bir günü ayın bütün haftalarında seçmek için gün adına dokun.</p>
+      <div class="takvim">${HAFTA.map((h, i) => `<button class="hg" data-h="${i}" aria-label="Bütün ${h} günleri">${h}</button>`).join('')}
+      ${gunler.map((t, n) => `<button class="g" data-g="${n + 1}"${n ? '' : ` style="grid-column:${haftaGunu(t) + 1}"`}>${n + 1}</button>`).join('')}</div>
+      <p id="secsay" aria-live="polite"></p>${acik(x) ? '<button class="buyuk" id="gonder">Onaya gönder</button>' : '<p>Bu ay geçti, değiştirilemez.</p>'}</section>`;
+    const ciz = () => {
+      $$('[data-g]', m).forEach(b => {
+        const g = +b.dataset.g, t = gunler[g - 1], s = secili.has(g);
+        b.className = `g ${s ? 'i' : veri.tatiller.includes(t) ? 't' : olur(t) ? 'p' : ''}`;
+        b.disabled = !olur(t); b.setAttribute('aria-pressed', s);
+      });
+      $('#secsay').innerHTML = `<b>${secili.size}</b> gün seçili${veri.sinir ? `, en fazla ${esc(veri.sinir)}` : ''}`;
+    };
+    ciz();
+    $$('[data-ay]', m).forEach(b => b.onclick = () => { secAy = b.dataset.ay; EKRAN.secim(m); });
+    $$('[data-g]', m).forEach(b => b.onclick = () => { const g = +b.dataset.g; secili.has(g) ? secili.delete(g) : secili.add(g); ciz(); });
+    $$('[data-h]', m).forEach(b => b.onclick = () => {
+      const l = gunler.filter(t => haftaGunu(t) === +b.dataset.h && olur(t)).map(t => +t.slice(8)), hepsi = l.every(g => secili.has(g));
+      l.forEach(g => hepsi ? secili.delete(g) : secili.add(g)); ciz();
+    });
+    if ($('#gonder')) $('#gonder').onclick = e => yap(e.target, async () => {
+      await api('gunSec', {ay: x.ay, gunler: [...secili]});
+      bildir(`${ayAdi(x.ay)} seçimin onaya gönderildi.`); await ac('secim');
+    });
+  },
+
+  cizelge(m) {
+    const gunler = ayGunleri(), l = ogrenciler().filter(k => k.aktif || veri.imza[k.kullaniciAdi].length);
+    m.innerHTML = `<h1>İmza çizelgesi</h1><div class="kart"><div class="izgara">${aySecici(true)}
+      <label>Bir güne dokununca<select id="kip"><option value="imzaDuzelt">İmzayı ekle veya sil</option><option value="planGunu"${kip === 'planGunu' ? ' selected' : ''}>Planı değiştir</option></select></label></div>
+      <button id="c3" class="ik">Çizelgeyi indir</button></div>
+      <section class="kart"><div class="tablo"><table class="cz"><tr><th>Öğrenci</th>${gunler.map((t, i) => `<th>${i + 1}<br>${HAFTA[haftaGunu(t)]}</th>`).join('')}<th>İmza / plan</th></tr>
+      ${l.map(k => `<tr data-k="${esc(k.kullaniciAdi)}"></tr>`).join('')}</table></div>${l.length ? ACIKLAMA : '<p>Öğrenci yok.</p>'}</section>`;
+    const ciz = tr => {
+      const k = l.find(x => x.kullaniciAdi === tr.dataset.k), p = veri.plan[k.kullaniciAdi], i = veri.imza[k.kullaniciAdi];
+      tr.innerHTML = `<td>${esc(k.adSoyad)}</td>${gunler.map(t => { const [s, im, a] = gunDurumu(t, p, i);
+        return `<td><button class="g ${s}${t === veri.bugun ? ' b' : ''}" data-t="${t}" aria-label="${esc(k.adSoyad)}, ${tarihYaz(t)}: ${a}">${im}</button></td>`; }).join('')}<td class="n">${i.length} / ${p.length}</td>`;
+    };
+    $$('tr[data-k]', m).forEach(ciz);
+    ayBagla();
+    $('#kip').onchange = e => { kip = e.target.value; };
+    $('.cz').onclick = e => {
+      const b = e.target.closest('[data-t]');
+      if (!b) return;
+      const tr = b.closest('tr'), kullaniciAdi = tr.dataset.k, g = +b.dataset.t.slice(8);
+      const dizi = (kip === 'planGunu' ? veri.plan : veri.imza)[kullaniciAdi], secili = !dizi.includes(g);
+      yap(b, async () => {
+        await api(kip, {kullaniciAdi, tarih: b.dataset.t, secili});
+        secili ? dizi.push(g) : dizi.splice(dizi.indexOf(g), 1);
+        if (tr.isConnected) ciz(tr);
+      });
+    };
+    $('#c3').onclick = () => indir(`iskur-imza-${ay}.csv`, [['Ad soyad', 'Birim', ...gunler.map((_, i) => i + 1), 'Planlı gün', 'İmza'],
+      ...l.map(k => { const p = veri.plan[k.kullaniciAdi], i = veri.imza[k.kullaniciAdi];
+        return [k.adSoyad, k.birim, ...gunler.map(t => ({i: 'İmzalı', d: 'Plan dışı', e: 'İmza yok', p: 'Planlı', t: 'Tatil'})[gunDurumu(t, p, i)[0]] || ''), p.length, i.length]; })]);
+  },
+
+  plan(m) {
+    const l = ogrenciler().filter(k => k.aktif);
+    const talep = (k, h) => veri.talepler.find(t => t.kullaniciAdi === k && t.ay === h), planGun = (k, h) => (veri.plan[k] || {})[h] || [];
+    const bekleyen = veri.talepler.filter(t => t.durum === 'Bekliyor').sort((a, b) => a.ay.localeCompare(b.ay) || adi(a.kullaniciAdi).localeCompare(adi(b.kullaniciAdi), 'tr'));
+    const ozetSay = {}; bekleyen.forEach(t => ozetSay[t.ay] = (ozetSay[t.ay] || 0) + 1);
+    m.innerHTML = `<h1>Çalışma planı</h1><section class="kart"><h2>Onay bekleyen gün seçimleri</h2>
+      ${Object.entries(ozetSay).map(([h, n]) => `<button class="ik" data-hepsi="${h}" style="margin:0 6px 8px 0">${ayAdi(h)}: ${n} seçimi onayla</button>`).join('')}
+      ${bekleyen.map((t, i) => { const p = planGun(t.kullaniciAdi, t.ay);
+        return `<div class="kayit"><b>${esc(adi(t.kullaniciAdi))} · ${ayAdi(t.ay)}</b><p>${t.gunler.length} gün: ${gunListesi(t.ay, t.gunler)}</p>
+        ${p.length ? `<p class="soluk">Şu anki plan, ${p.length} gün: ${gunListesi(t.ay, p)}</p>` : ''}
+        <div class="sira"><button data-to="${i}">Onayla</button><button class="sil" data-ti="${i}">İade et</button></div></div>`; }).join('') || '<p>Bekleyen seçim yok.</p>'}</section>
+      <section class="kart"><h2>Ay ay durum</h2><div class="tablo"><table><tr><th>Öğrenci</th>${veri.aylar.map(h => `<th>${ayAdi(h, false)}</th>`).join('')}</tr>
+      ${l.map(k => `<tr><td>${esc(k.adSoyad)}</td>${veri.aylar.map(h => { const p = planGun(k.kullaniciAdi, h), d = secimDurumu(talep(k.kullaniciAdi, h), p);
+        return `<td><span class="rozet r-${d}">${d}</span>${p.length ? `<div class="soluk">${p.length} gün</div>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>
+      <p class="soluk">Onaylanmış bir günü tek tek değiştirmek için İmza çizelgesi'ni kullan.</p></section>
+      <details><summary class="kart"><b>Günleri öğrenci yerine ben gireyim</b></summary><form id="elle"><div class="kart"><p>Her öğrencinin haftalık günlerini seç. Seçtiğin aylar bu günlerle dolar, resmî tatiller atlanır.</p>
+      <div class="izgara"><label>İlk ay<input type="month" name="baslangic" value="${ben.donemBaslangic}" required></label>
+      <label>Son ay<input type="month" name="bitis" value="${ben.donemBitis}" required></label></div>
+      <p class="soluk">Seçilen aylardaki eski planın yerine geçer. Hiç gün seçmediğin öğrencinin planı ve atılmış imzalar değişmez.</p></div>
+      <section class="kart">${l.map(k => `<fieldset class="gunler kayit" data-k="${esc(k.kullaniciAdi)}"><legend>${esc(k.adSoyad)}</legend>
+        ${HAFTA.map((h, i) => `<label><input type="checkbox" value="${i + 1}" aria-label="${esc(k.adSoyad)}, ${h}"><span>${h}</span></label>`).join('')}</fieldset>`).join('') || '<p>Önce öğrenci ekleyin.</p>'}</section>
+      ${l.length ? '<button type="submit">Planı uygula</button>' : ''}</form></details>`;
+    const karar = async (talepler, k, not) => {
+      const s = await api('talepKarar', {talepler, karar: k, not});
+      bildir(`${s.sayi} seçim ${k === 'İade' ? 'iade edildi' : 'onaylandı'}.`); await ac('plan');
+    };
+    $$('[data-hepsi]', m).forEach(b => b.onclick = () => ikiAsama(b, 'Hepsi onaylansın mı?', () => karar(bekleyen.filter(t => t.ay === b.dataset.hepsi), 'Onaylandı')));
+    $$('[data-to]', m).forEach(b => b.onclick = () => yap(b, () => karar([bekleyen[b.dataset.to]], 'Onaylandı')));
+    $$('[data-ti]', m).forEach(b => b.onclick = () => {
+      const f = document.createElement('form');
+      f.innerHTML = '<label>İade nedeni<input name="not" maxlength="300" required></label><button type="submit" class="sil">İade et</button>';
+      b.parentElement.replaceWith(f); $('input', f).focus();
+      form(f, g => karar([bekleyen[b.dataset.ti]], 'İade', g.not));
+    });
+    form($('#elle'), async g => {
+      const kisiler = $$('fieldset', m).map(f => ({kullaniciAdi: f.dataset.k, gunler: $$('input:checked', f).map(i => +i.value)}));
+      const s = await api('planUygula', {baslangic: g.baslangic, bitis: g.bitis, kisiler});
+      ay = g.baslangic; await ac('cizelge');
+      bildir(`${s.kisi} öğrencinin ${s.ay} aylık planı hazır.`);
+    });
+  },
+
+  /* ---------- Öğrenci ---------- */
+  kayit(m) {
+    const d = duzenlenen || {tarih: ben.bugun, durum: 'Sürüyor', isId: seciliIs};
+    seciliIs = '';
+    const secenek = isListesi.map(x => [x.id, x.baslik]);
+    if (d.isId && !secenek.some(([id]) => id === d.isId)) d.isAdi ? secenek.push([d.isId, d.isAdi]) : d.isId = '';
+    const sec = (l, s) => l.map(x => `<option${x === s ? ' selected' : ''}>${esc(x)}</option>`).join('');
+    const bugunku = duzenlenen ? [] : veri.filter(r => r.tarih === ben.bugun);
+    m.innerHTML = `<h1>${d.id ? 'Kaydı düzenle' : 'Bugün ne yaptın?'}</h1>
+      ${!d.id && isListesi.length ? `<section class="kart"><h2>Açık işlerin</h2>${isListesi.map(x => `<div class="kayit"><b>${esc(x.baslik)}</b>
+        <div class="soluk">${esc(x.tur)}${x.sonTarih ? ' · Son tarih ' + tarihYaz(x.sonTarih) : ''}</div>${x.aciklama ? `<p>${esc(x.aciklama)}</p>` : ''}
+        <button class="ik" data-sec="${esc(x.id)}">Bu işe kayıt gir</button></div>`).join('')}</section>` : ''}
+      <form class="kart"><label>İş<select name="isId"><option value="">Listede olmayan bir iş</option>${secenek.map(([id, a]) => `<option value="${esc(id)}"${id === d.isId ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+      <div class="izgara">
+      <label>Tarih<input type="date" name="tarih" value="${esc(d.tarih)}" max="${ben.bugun}" required></label>
+      <label>Giriş<input type="time" name="giris" value="${esc(d.giris)}" required></label>
+      <label>Çıkış<input type="time" name="cikis" value="${esc(d.cikis)}" required></label></div>
+      <div class="izgara"><label id="tur">İş türü<select name="isTuru" required><option value="">Seçin</option>${sec(ben.isTurleri, d.isTuru)}</select></label>
+      <label>Durum<select name="durum">${sec(ben.durumlar, d.durum)}</select></label></div>
+      <label>Yaptığın iş<textarea name="aciklama" rows="3" minlength="5" maxlength="500" required>${esc(d.aciklama)}</textarea></label>
+      <label>Sorun veya destek isteği <small>(isteğe bağlı; sağlık bilgisi yazma)</small><textarea name="sorun" rows="2" maxlength="500">${esc(d.sorun)}</textarea></label>
+      <label>Çıktı bağlantısı <small>(isteğe bağlı)</small><input type="url" name="baglanti" maxlength="300" placeholder="https://" value="${esc(d.baglanti)}"></label>
+      <button type="submit">Kaydet</button></form>
+      ${bugunku.length ? `<section class="kart"><h2>Bugünkü kayıtların</h2>${sirala(bugunku).map(r => kayitHtml(r)).join('')}</section>` : ''}`;
+    const isSec = $('[name=isId]', m), turAyarla = () => { $('#tur').hidden = !!isSec.value; $('[name=isTuru]', m).disabled = !!isSec.value; };
+    isSec.onchange = turAyarla; turAyarla();
+    $$('[data-sec]', m).forEach(b => b.onclick = () => { isSec.value = b.dataset.sec; turAyarla(); $('form', m).scrollIntoView(); $('[name=giris]', m).focus(); });
+    form($('form', m), async g => {
+      await api('kayitKaydet', {kayit: {...g, id: d.id}});
+      bildir('Kaydedildi.');
+      const donus = duzenlenen ? 'gecmis' : 'kayit';
+      duzenlenen = null;
+      await ac(donus);
+    });
+  },
+  gecmis(m) {
+    const onayli = veri.filter(r => r.onay === 'Onaylandı');
+    m.innerHTML = `<h1>Kayıtlarım</h1><div class="kart izgara">${aySecici()}
+      <div><div class="soluk">Toplam</div><div class="sayi">${saatYaz(topla(veri))} saat</div></div>
+      <div><div class="soluk">Onaylanan</div><div class="sayi">${saatYaz(topla(onayli))} saat</div></div></div>
+      <section class="kart">${sirala(veri).map(r => kayitHtml(r, '', r.onay === 'Onaylandı' ? '' :
+        `<div class="sira"><button class="ik" data-d="${esc(r.id)}">Düzenle</button><button class="sil" data-x="${esc(r.id)}">Sil</button></div>`)).join('') || '<p>Bu ay kayıt yok.</p>'}</section>`;
+    ayBagla();
+    $$('[data-d]', m).forEach(b => b.onclick = () => { duzenlenen = veri.find(r => r.id === b.dataset.d); ac('kayit'); });
+    $$('[data-x]', m).forEach(b => b.onclick = () => ikiAsama(b, 'Silinsin mi?', async () => {
+      await api('kayitSil', {id: b.dataset.x}); bildir('Kayıt silindi.'); await ac('gecmis');
+    }));
+  },
+
+  /* ---------- Sorumlu ve yönetici ---------- */
+  bugun(m) {
+    const o = ogrenciler().filter(k => k.aktif), giren = new Set(veri.bugunku.map(r => r.kullaniciAdi));
+    const planli = o.filter(k => veri.bugunPlan.includes(k.kullaniciAdi)), imzali = o.filter(k => veri.bugunImza.includes(k.kullaniciAdi));
+    const adlar = l => l.map(k => esc(k.adSoyad)).join(', ') || 'Yok.', destek = veri.bugunku.filter(r => r.sorun).length;
+    m.innerHTML = `<h1>Bugün, ${tarihYaz(veri.bugun)}</h1><div class="kart izgara">
+      <div><div class="soluk">Planlılardan imzalayan</div><div class="sayi">${planli.filter(k => imzali.includes(k)).length} / ${planli.length}</div></div>
+      <div><div class="soluk">Toplam süre</div><div class="sayi">${saatYaz(topla(veri.bugunku))} saat</div></div>
+      <div><div class="soluk">Destek isteği</div><div class="sayi">${destek}</div></div></div>
+      ${veri.bekleyenTalep ? `<p><button id="talebe">${veri.bekleyenTalep} gün seçimi onay bekliyor</button></p>` : ''}
+      <section class="kart"><h2>Kim ne yapıyor?</h2>${sirala(veri.bugunku).map(r => kayitHtml(r, adi(r.kullaniciAdi))).join('') || '<p>Bugün henüz kayıt girilmedi.</p>'}</section>
+      <section class="kart"><h2>Planlı, henüz imza atmadı</h2><p>${adlar(planli.filter(k => !imzali.includes(k)))}</p>
+      <h2>Plan dışı imza attı</h2><p>${adlar(imzali.filter(k => !planli.includes(k)))}</p>
+      <h2>İmza attı, iş kaydı girmedi</h2><p>${adlar(imzali.filter(k => !giren.has(k.kullaniciAdi)))}</p></section>`;
+    if ($('#talebe')) $('#talebe').onclick = () => ac('plan');
+  },
+  kayitlar(m) {
+    const l = sirala(veri.kayitlar.filter(r => (!suzgec.kisi || r.kullaniciAdi === suzgec.kisi) && (!suzgec.onay || r.onay === suzgec.onay)));
+    const bekleyen = l.filter(r => r.onay === 'Bekliyor');
+    m.innerHTML = `<h1>Kayıtlar</h1><div class="kart izgara">${aySecici()}
+      <label>Öğrenci<select id="fk"><option value="">Hepsi</option>${ogrenciler().map(k => `<option value="${esc(k.kullaniciAdi)}"${k.kullaniciAdi === suzgec.kisi ? ' selected' : ''}>${esc(k.adSoyad)}</option>`).join('')}</select></label>
+      <label>Onay<select id="fo"><option value="">Hepsi</option>${['Bekliyor', 'Onaylandı', 'İade'].map(x => `<option${x === suzgec.onay ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
+      ${bekleyen.length ? `<p><button id="toplu">Listedeki ${bekleyen.length} bekleyen kaydı onayla</button></p>` : ''}
+      <section class="kart">${l.map(r => kayitHtml(r, adi(r.kullaniciAdi), `<div class="sira">${r.onay === 'Bekliyor'
+        ? `<button data-o="${esc(r.id)}">Onayla</button><button class="sil" data-i="${esc(r.id)}">İade et</button>`
+        : `<button class="ik" data-g="${esc(r.id)}">Kararı geri al</button>`}</div>`)).join('') || '<p>Bu ölçütlere uyan kayıt yok.</p>'}</section>`;
+    ayBagla();
+    $('#fk').onchange = e => { suzgec.kisi = e.target.value; EKRAN.kayitlar(m); };
+    $('#fo').onchange = e => { suzgec.onay = e.target.value; EKRAN.kayitlar(m); };
+    const karar = async (idler, k, not) => {
+      const s = await api('onayla', {idler, karar: k, not});
+      bildir(`${s.sayi} kayıt güncellendi.`); await ac('kayitlar');
+    };
+    if ($('#toplu')) $('#toplu').onclick = e => ikiAsama(e.target, 'Hepsi onaylansın mı?', () => karar(bekleyen.map(r => r.id), 'Onaylandı'));
+    $$('[data-o]', m).forEach(b => b.onclick = () => yap(b, () => karar([b.dataset.o], 'Onaylandı')));
+    $$('[data-g]', m).forEach(b => b.onclick = () => yap(b, () => karar([b.dataset.g], 'Bekliyor')));
+    $$('[data-i]', m).forEach(b => b.onclick = () => {
+      const f = document.createElement('form');
+      f.innerHTML = '<label>İade nedeni<input name="not" maxlength="300" required></label><button type="submit" class="sil">İade et</button>';
+      b.parentElement.replaceWith(f); $('input', f).focus();
+      form(f, g => karar([b.dataset.i], 'İade', g.not));
+    });
+  },
+  isler(m) {
+    const bildirilen = x => x.durum === 'Açık' && Object.values(x.emek).some(e => e.bitti);
+    const l = veri.isler.filter(x => isSuzgec === 'Hepsi' || x.durum === isSuzgec)
+      .sort((a, b) => bildirilen(b) - bildirilen(a) || (a.sonTarih || '9').localeCompare(b.sonTarih || '9') || a.baslik.localeCompare(b.baslik, 'tr'));
+    const say = d => veri.isler.filter(x => x.durum === d).length;
+    m.innerHTML = `<h1>İşler</h1><div class="kart izgara"><div><div class="soluk">Açık</div><div class="sayi">${say('Açık')}</div></div>
+      <div><div class="soluk">Tamamlanan</div><div class="sayi">${say('Tamamlandı')}</div></div>
+      <label>Göster<select id="fi">${['Açık', 'Tamamlandı', 'İptal', 'Hepsi'].map(d => `<option${d === isSuzgec ? ' selected' : ''}>${d}</option>`).join('')}</select></label></div>
+      <p><button id="yeni">Yeni iş ekle</button></p><div id="isformu"></div>
+      <section class="kart">${l.map(x => {
+        const e = Object.entries(x.emek).sort((a, b) => b[1].saat - a[1].saat), gec = x.durum === 'Açık' && x.sonTarih && x.sonTarih < ben.bugun;
+        return `<div class="kayit"><div class="sira ara"><b>${esc(x.baslik)}</b><span class="rozet ${x.durum === 'Tamamlandı' ? 'r-Onaylandı' : gec ? 'r-İade' : bildirilen(x) ? 'r-Bekliyor' : ''}">${gec ? 'Gecikti' : bildirilen(x) ? 'Bitti bildirildi' : esc(x.durum)}</span></div>
+        <div class="soluk">${[x.tur, x.birim || 'Bütün birimler', x.sonTarih && 'Son tarih ' + tarihYaz(x.sonTarih), x.tamamlanma && 'Tamamlandı ' + tarihYaz(x.tamamlanma)].filter(Boolean).map(esc).join(' · ')}</div>
+        ${x.aciklama ? `<p>${esc(x.aciklama)}</p>` : ''}<p><b>Atanan:</b> ${x.atananlar.map(a => esc(adi(a))).join(', ') || 'Herkese açık'}</p>
+        ${e.length ? `<table>${e.map(([k, v]) => `<tr><td>${esc(adi(k))}${v.bitti ? ' <span class="rozet">bitti dedi</span>' : ''}<div class="soluk">${v.kayit} kayıt, son ${tarihYaz(v.son)}</div></td><td class="n">${saatYaz(v.saat)} saat</td></tr>`).join('')}
+          <tr><td><b>Toplam</b></td><td class="n"><b>${saatYaz(e.reduce((t, [, v]) => t + v.saat, 0))} saat</b></td></tr></table>` : '<p class="soluk">Henüz çalışma kaydı yok.</p>'}
+        ${x.duzenlenebilir ? `<div class="sira" style="margin-top:10px">${x.durum === 'Açık' ? `<button data-i="${esc(x.id)}" data-y="Tamamlandı">Tamamlandı</button><button class="ik" data-e="${esc(x.id)}">Düzenle</button><button class="sil" data-i="${esc(x.id)}" data-y="İptal">İptal et</button>`
+          : `<button class="ik" data-i="${esc(x.id)}" data-y="Açık">Yeniden aç</button>`}</div>` : ''}</div>`; }).join('') || '<p>Bu durumda iş yok.</p>'}</section>`;
+    $('#fi').onchange = e => { isSuzgec = e.target.value; EKRAN.isler(m); };
+    $('#yeni').onclick = () => isFormu({atananlar: []});
+    $$('[data-e]', m).forEach(b => b.onclick = () => isFormu(veri.isler.find(x => x.id === b.dataset.e)));
+    $$('[data-i]', m).forEach(b => b.onclick = () => {
+      const is = async () => { await api('isDurumu', {id: b.dataset.i, durum: b.dataset.y}); bildir('İş güncellendi.'); await ac('isler'); };
+      b.dataset.y === 'İptal' ? ikiAsama(b, 'İptal edilsin mi?', is) : yap(b, is);
+    });
+  },
+
+  ozet(m) {
+    const isBul = id => veri.isler.find(x => x.id === id);
+    /* Kayıtları işe göre toplar; listede olmayan işler türüne göre birleşir. */
+    const isGrubu = l => {
+      const g = {};
+      l.forEach(r => {
+        const x = g[r.isId || 't:' + r.isTuru] ||= {ad: r.isAdi || `${r.isTuru} (listede olmayan)`, is: isBul(r.isId), saat: 0, kayit: 0, bitti: 0};
+        x.saat += r.saat; x.kayit++; if (r.durum === 'Bitti') x.bitti++;
+      });
+      return Object.values(g).sort((a, b) => b.saat - a.saat);
+    };
+    const durum = x => x.is ? x.is.durum : `${x.bitti} / ${x.kayit} kayıt bitti`;
+    const satir = ogrenciler().map(k => {
+      const l = veri.kayitlar.filter(r => r.kullaniciAdi === k.kullaniciAdi), isler = isGrubu(l);
+      return {...k, isler, imza: veri.imza[k.kullaniciAdi] || 0, toplam: topla(l), onayli: topla(l.filter(r => r.onay === 'Onaylandı')),
+        tamam: isler.reduce((t, x) => t + (x.is ? +(x.is.durum === 'Tamamlandı') : x.bitti), 0)};
+    }).filter(s => s.aktif || s.toplam || s.imza).sort((a, b) => b.toplam - a.toplam);
+    const grup = al => {
+      const g = {};
+      veri.kayitlar.forEach(r => { const a = al(r) || 'Belirtilmemiş'; g[a] = (g[a] || 0) + r.saat; });
+      return Object.entries(g).sort((a, b) => b[1] - a[1]);
+    };
+    const kucuk = (b, l) => `<section class="kart"><h2>${b}</h2><table>${l.map(([a, s]) => `<tr><td>${esc(a)}</td><td class="n">${saatYaz(s)} saat</td></tr>`).join('') || '<tr><td>Kayıt yok.</td></tr>'}</table></section>`;
+    m.innerHTML = `<h1>Kim ne yaptı?</h1><div class="kart"><div class="izgara"><label>İlk ay<input type="month" id="r1" value="${aralik.baslangic}"></label><label>Son ay<input type="month" id="r2" value="${aralik.bitis}"></label></div>
+      <div class="sira"><button id="c1">Özeti indir</button><button id="c2" class="ik">Tüm kayıtları indir</button></div></div>
+      <section class="kart"><h2>Öğrenciye göre</h2>${satir.map(s => `<details class="kayit"><summary><b>${esc(s.adSoyad)}</b> · ${saatYaz(s.toplam)} saat · ${s.tamam} tamamlanan
+        <div class="soluk">${s.imza} imza, ${saatYaz(s.onayli)} saati onaylı${s.birim ? ', ' + esc(s.birim) : ''}</div></summary>
+        <table>${s.isler.map(x => `<tr><td>${esc(x.ad)}<div class="soluk">${esc(durum(x))}</div></td><td class="n">${saatYaz(x.saat)} saat</td></tr>`).join('') || '<tr><td>Bu aralıkta kayıt yok.</td></tr>'}</table></details>`).join('') || '<p>Öğrenci yok.</p>'}
+      <p class="soluk">Tamamlanan sayısı, senin kapattığın işler ile listede olmayan ve öğrencinin "Bitti" dediği kayıtların toplamıdır. Saatler öğrenci beyanıdır.</p></section>
+      ${kucuk('İşe göre', isGrubu(veri.kayitlar).map(x => [x.ad, x.saat]))}
+      <div class="izgara">${kucuk('İş türüne göre', grup(r => r.isTuru))}${kucuk('Birime göre', grup(r => (veri.kisiler.find(k => k.kullaniciAdi === r.kullaniciAdi) || {}).birim))}</div>`;
+    const degis = () => { if ($('#r1').value && $('#r2').value) { aralik = {baslangic: $('#r1').value, bitis: $('#r2').value}; ac('ozet'); } };
+    $('#r1').onchange = degis; $('#r2').onchange = degis;
+    const ek = `${aralik.baslangic}_${aralik.bitis}.csv`;
+    $('#c1').onclick = () => indir('iskur-kim-ne-yapti-' + ek, [['Ad soyad', 'Kullanıcı adı', 'Birim', 'İş', 'Durum', 'Kayıt', 'Saat'],
+      ...satir.flatMap(s => [...s.isler.map(x => [s.adSoyad, s.kullaniciAdi, s.birim, x.ad, durum(x), x.kayit, saatCsv(x.saat)]),
+        [s.adSoyad, s.kullaniciAdi, s.birim, 'TOPLAM', `${s.tamam} tamamlanan, ${s.imza} imza`, s.isler.reduce((t, x) => t + x.kayit, 0), saatCsv(s.toplam)]])]);
+    $('#c2').onclick = () => indir('iskur-kayitlar-' + ek, [['Tarih', 'Kullanıcı adı', 'Ad soyad', 'Giriş', 'Çıkış', 'Saat', 'İş', 'İş türü', 'Açıklama', 'Durum', 'Destek isteği', 'Bağlantı', 'Onay'],
+      ...sirala(veri.kayitlar).reverse().map(r => [tarihYaz(r.tarih), r.kullaniciAdi, adi(r.kullaniciAdi), r.giris, r.cikis, saatCsv(r.saat), r.isAdi, r.isTuru, r.aciklama, r.durum, r.sorun, r.baglanti, r.onay])]);
+  },
+
+  /* ---------- Yalnızca yönetici ---------- */
+  kisiler(m) {
+    const rol = {ogrenci: 'Öğrenci', sorumlu: 'Birim sorumlusu', yonetici: 'Yönetici'};
+    m.innerHTML = `<h1>Kullanıcılar</h1><div id="sifreler"></div>
+      <form class="kart"><h2>Kullanıcı ekle</h2>
+      <label>Rol<select name="rol"><option value="ogrenci">Öğrenci</option><option value="sorumlu">Birim sorumlusu (yalnızca kendi birimini görür)</option><option value="yonetici">Yönetici</option></select></label>
+      <label>Liste <small>(her satıra bir kişi: kullanıcı adı; ad soyad; birim)</small>
+      <textarea name="liste" rows="4" required placeholder="kullaniciadi; Ad Soyad; Birim"></textarea></label>
+      <button type="submit">Ekle ve şifre üret</button></form>
+      <section class="kart">${[...veri.kisiler].sort((a, b) => a.adSoyad.localeCompare(b.adSoyad, 'tr')).map(k => `<form class="kayit" data-k="${esc(k.kullaniciAdi)}">
+        <div class="sira ara"><b>${esc(k.kullaniciAdi)}</b><span class="rozet">${rol[k.rol]}${k.aktif ? '' : ' · kapalı'}</span></div>
+        <div class="izgara"><label>Ad soyad<input name="adSoyad" value="${esc(k.adSoyad)}" maxlength="100" required></label><label>Birim<input name="birim" value="${esc(k.birim)}" maxlength="100"></label></div>
+        <label><input type="checkbox" name="aktif"${k.aktif ? ' checked' : ''}>Hesap açık</label>
+        <div class="sira"><button type="submit" class="ik">Kaydet</button><button type="button" class="ik" data-r>Şifre sıfırla</button></div></form>`).join('')}</section>`;
+    form($('main > form'), async g => {
+      const kisiler = g.liste.split('\n').filter(s => s.trim()).map(s => {
+        const [kullaniciAdi, adSoyad, birim] = s.split(/[;\t]/).map(x => x.trim());
+        return {kullaniciAdi, adSoyad, birim, rol: g.rol};
+      });
+      const s = await api('kullaniciEkle', {kisiler});
+      await ac('kisiler'); sifreGoster(s);
+    });
+    $$('[data-k]', m).forEach(f => {
+      const kullaniciAdi = f.dataset.k;
+      form(f, async g => {
+        await api('kullaniciGuncelle', {kullaniciAdi, adSoyad: g.adSoyad, birim: g.birim, aktif: !!g.aktif});
+        bildir('Kaydedildi.'); await ac('kisiler');
+      });
+      const b = $('[data-r]', f);
+      b.onclick = () => ikiAsama(b, 'Sıfırlansın mı?', async () => sifreGoster([await api('sifreSifirla', {kullaniciAdi})]));
+    });
+  },
+  ayarlar(m) {
+    const a = ben.ayarlar;
+    m.innerHTML = `<h1>Ayarlar</h1><form class="kart">
+      <label>İş türleri <small>(virgülle ayırın)</small><textarea name="isTurleri" rows="3" required>${esc(a.isTurleri)}</textarea></label>
+      <div class="izgara"><label>Dönemin ilk ayı<input type="month" name="donemBaslangic" value="${esc(a.donemBaslangic)}" required></label>
+      <label>Dönemin son ayı<input type="month" name="donemBitis" value="${esc(a.donemBitis)}" required></label></div>
+      <div class="izgara"><label>Günlük saat sınırı <small>(boş: sınırsız)</small><input name="gunlukSinir" inputmode="decimal" value="${esc(a.gunlukSinir)}"></label>
+      <label>Haftalık saat sınırı <small>(boş: sınırsız)</small><input name="haftalikSinir" inputmode="decimal" value="${esc(a.haftalikSinir)}"></label>
+      <label>Aylık gün sınırı <small>(boş: sınırsız)</small><input name="aylikGunSiniri" inputmode="numeric" value="${esc(a.aylikGunSiniri)}"></label>
+      <label>Geriye dönük gün <small>(boş: sınırsız)</small><input name="geriyeGun" inputmode="numeric" value="${esc(a.geriyeGun)}"></label></div>
+      <label>Resmî tatiller <small>(GG.AA.YYYY, virgülle ayırın; plan uygulanırken atlanır)</small><textarea name="tatiller" rows="4">${esc(a.tatiller)}</textarea></label>
+      <label>KVKK aydınlatma metni <small>(ilk girişte gösterilir)</small><textarea name="aydinlatmaMetni" rows="6" maxlength="10000">${esc(a.aydinlatmaMetni)}</textarea></label>
+      <button type="submit">Kaydet</button></form>`;
+    form($('form', m), async g => { await api('ayarKaydet', {ayarlar: g}); ben = await api('profil'); aralik = {baslangic: ben.donemBaslangic, bitis: ben.donemBitis}; bildir('Ayarlar kaydedildi.'); });
+  }
+};
+
+function isFormu(x) {
+  const birimler = [...new Set(veri.kisiler.map(k => k.birim).filter(Boolean))], turler = [...new Set([...ben.isTurleri, ...(x.tur ? [x.tur] : [])])];
+  $('#isformu').innerHTML = `<form class="kart"><h2>${x.id ? 'İşi düzenle' : 'Yeni iş'}</h2>
+    <label>İşin adı<input name="baslik" minlength="3" maxlength="120" value="${esc(x.baslik)}" required></label>
+    <div class="izgara"><label>İş türü<select name="tur" required><option value="">Seçin</option>${turler.map(t => `<option${t === x.tur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label>Son tarih <small>(isteğe bağlı)</small><input type="date" name="sonTarih" value="${esc(x.sonTarih)}"></label>
+    ${ben.rol === 'yonetici' ? `<label>Birim <small>(boş: hepsi)</small><input name="birim" list="birimler" maxlength="100" value="${esc(x.birim)}"><datalist id="birimler">${birimler.map(b => `<option value="${esc(b)}">`).join('')}</datalist></label>` : ''}</div>
+    <label>Açıklama <small>(isteğe bağlı)</small><textarea name="aciklama" rows="2" maxlength="500">${esc(x.aciklama)}</textarea></label>
+    <fieldset class="gunler"><legend>Kime? <small class="soluk">(seçmezsen herkese açık olur)</small></legend>${ogrenciler().filter(k => k.aktif || x.atananlar.includes(k.kullaniciAdi)).map(k =>
+      `<label><input type="checkbox" name="atanan" value="${esc(k.kullaniciAdi)}"${x.atananlar.includes(k.kullaniciAdi) ? ' checked' : ''}><span>${esc(k.adSoyad)}</span></label>`).join('')}</fieldset>
+    <div class="sira" style="margin-top:14px"><button type="submit">Kaydet</button><button type="button" class="ik" id="kapat">Vazgeç</button></div></form>`;
+  const f = $('#isformu form');
+  $('#kapat').onclick = () => f.remove();
+  f.scrollIntoView(); $('[name=baslik]', f).focus();
+  form(f, async g => {
+    await api('isKaydet', {is: {...g, id: x.id, atananlar: $$('[name=atanan]:checked', f).map(c => c.value)}});
+    bildir('İş kaydedildi.'); await ac('isler');
+  });
+}
+
+/* İlk dokunuşta sorar, ikincide yapar. */
+function ikiAsama(b, soru, is) {
+  if (b.dataset.emin) return yap(b, is);
+  const eski = b.textContent;
+  b.dataset.emin = 1; b.textContent = soru;
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.emin; b.textContent = eski; } }, 4000);
+}
+function sifreGoster(l) {
+  const y = l.map(k => `${k.adSoyad} | ${k.kullaniciAdi} | ${k.sifre}`).join('\n');
+  $('#sifreler').innerHTML = `<section class="kart"><h2>Geçici şifreler</h2><p>Bu liste bir kez gösterilir. Her öğrenciye yalnızca kendi şifresini iletin.</p><pre>${esc(y)}</pre><button>Kopyala</button></section>`;
+  $('#sifreler button').onclick = () => navigator.clipboard.writeText(y).then(() => bildir('Kopyalandı.'), () => bildir('Kopyalanamadı; metni elle seçin.', true));
+  scrollTo(0, 0);
+}
+const saatCsv = s => String(Math.round(s * 100) / 100).replace('.', ',');
+function indir(ad, satirlar) {
+  const h = d => { let s = String(d ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const u = URL.createObjectURL(new Blob(['\ufeff' + satirlar.map(s => s.map(h).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = u; a.download = ad; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+
+jeton ? basla().catch(e => { bildir(e.message, true); if (!kok.innerHTML) girisEkrani(); }) : girisEkrani();
+</script>
+</body>
+</html>
